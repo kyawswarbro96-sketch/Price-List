@@ -1,0 +1,57 @@
+{ label: "Tinder Gold", items: [["1 Month", "40,000 Ks"], ["3 Months", "85,000 Ks"], ["6 Months", "150,000 Ks"], ["12 Months", "210,000 Ks"]] },
+          { label: "Tinder Platinum", items: [["1 Month", "50,000 Ks"], ["3 Months", "95,000 Ks"], ["6 Months", "180,000 Ks"], ["12 Months", "260,000 Ks"]] }
+        ]
+      }
+    ];
+
+    const categories = ["All", ...new Set(catalog.map(p => p.cat))];
+    let activeCat = "All";
+
+    const tabsEl = document.getElementById("tabs");
+    const gridEl = document.getElementById("grid");
+    const searchEl = document.getElementById("search");
+
+    function renderTabs() {
+      tabsEl.innerHTML = categories.map(cat =>
+        <button class="tab ${cat === activeCat ? "active" : ""}" onclick="setCat('${cat.replace(/'/g, "\\'")}')">${cat}</button>
+      ).join("");
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      renderTabs();
+      renderCards();
+    }
+
+    function renderCards() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = catalog.filter(p => {
+        const matchCat = activeCat === "All" || p.cat === activeCat;
+        const matchQ = !q  p.name.toLowerCase().includes(q)  p.cat.toLowerCase().includes(q)  (p.note  "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      gridEl.innerHTML = filtered.map(p => {
+        const groupsHtml = p.groups.map(g => {
+          const label = g.label ? <div class="sub-group">${g.label}</div> : "";
+          const items = g.items.map(([k, v]) => <li><span>${k}</span><span class="price-val">${v}</span></li>).join("");
+          return ${label}<ul class="prices">${items}</ul>;
+        }).join("");
+
+        return 
+          <div class="card">
+            <div class="card-cat">${p.cat}</div>
+            <div class="card-title">${p.name}</div>
+            ${p.note ? <div class="card-note">${p.note}</div> : ""}
+            ${groupsHtml}
+          </div>
+        ;
+      }).join("");
+    }
+
+    searchEl.addEventListener("input", renderCards);
+    renderTabs();
+    renderCards();
+  </script>
+</body>
+</html>
